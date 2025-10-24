@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NGO Proposal Generator</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 26px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-top: 18px;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+        .loading {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .required {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 NGO Proposal Generator</h1>
+        <p class="subtitle">Generate professional logframes and MEAL plans in minutes using AI</p>
+        
+        <form id="proposalForm">
+            <label>Your Email: <span class="required">*</span></label>
+            <input type="email" name="email" required placeholder="your.email@organization.org">
+            
+            <label>Project Title: <span class="required">*</span></label>
+            <input type="text" name="projectTitle" required placeholder="e.g., Clean Water Access Project">
+            
+            <label>Goal/Overall Objective: <span class="required">*</span></label>
+            <textarea name="goal" rows="3" required placeholder="Describe the long-term impact you want to achieve..."></textarea>
+            
+            <label>Target Beneficiaries: <span class="required">*</span></label>
+            <input type="text" name="beneficiaries" placeholder="e.g., 5000 women and children in 10 rural villages" required>
+            
+            <label>Geographic Location: <span class="required">*</span></label>
+            <input type="text" name="location" required placeholder="e.g., Northern District">
+            
+            <label>Project Duration: <span class="required">*</span></label>
+            <input type="text" name="duration" placeholder="e.g., 24 months" required>
+            
+            <label>Sector: <span class="required">*</span></label>
+            <select name="sector" required>
+                <option value="">Select a sector...</option>
+                <option value="Health">Health</option>
+                <option value="Education">Education</option>
+                <option value="WASH">WASH (Water, Sanitation, Hygiene)</option>
+                <option value="Livelihoods">Livelihoods & Economic Development</option>
+                <option value="Agriculture">Agriculture & Food Security</option>
+                <option value="Protection">Protection & Human Rights</option>
+                <option value="Nutrition">Nutrition</option>
+                <option value="Environment">Environment & Climate</option>
+                <option value="Governance">Governance & Civil Society</option>
+                <option value="Other">Other</option>
+            </select>
+            
+            <label>Main Activities: <span class="required">*</span></label>
+            <textarea name="activities" rows="6" required placeholder="List your main project activities:
+• Drill 10 new wells
+• Train 50 water committee members
+• Conduct hygiene education sessions"></textarea>
+            
+            <label>Expected Outcomes: <span class="required">*</span></label>
+            <textarea name="outcomes" rows="4" required placeholder="What changes do you expect to see? e.g., Reduced waterborne diseases, improved school attendance..."></textarea>
+            
+            <button type="submit" id="submitBtn">Generate Logframe & MEAL Plan</button>
+        </form>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p><strong>Generating your proposal documents...</strong></p>
+            <p>This usually takes 30-60 seconds. Please wait.</p>
+        </div>
+        
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('proposalForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const form = e.target;
+            const button = document.getElementById('submitBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Show loading
+            button.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            // Get form data
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData);
+            
+            try {
+                const response = await fetch('https://bbk22.app.n8n.cloud/webhook/proposal-generator', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const responseData = await response.json();
+                
+                // Show success
+                loading.style.display = 'none';
+                result.className = 'result success';
+                result.style.display = 'block';
+                result.innerHTML = `
+                    <h3>✅ Success!</h3>
+                    <p>${responseData.message}</p>
+                    <p>Please check your email: <strong>${data.email}</strong></p>
+                    <p><small>If you don't see it, check your spam folder.</small></p>
+                `;
+                
+                // Reset form
+                form.reset();
+                button.disabled = false;
+                
+            } catch (error) {
+                // Show error
+                loading.style.display = 'none';
+                result.className = 'result error';
+                result.style.display = 'block';
+                result.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>Something went wrong: ${error.message}</p>
+                    <p>Please try again or check your n8n workflow is active.</p>
+                `;
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
